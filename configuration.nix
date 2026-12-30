@@ -1,5 +1,6 @@
-{ pkgs, ... }:
+{ pkgs, modulesPath, ... }:
 {
+  imports = [ (modulesPath + "/profiles/qemu-guest.nix") ];
   system.stateVersion = "25.11";
   boot.initrd.systemd.enable = false;
   boot.growPartition = true;
