@@ -4,7 +4,6 @@
   <img src="https://img.shields.io/badge/NixOS-25.11-5277C3?logo=nixos&logoColor=white" alt="NixOS 25.11" />
   <img src="https://img.shields.io/badge/Architecture-x86__64-333333?logo=linux&logoColor=white" alt="x86_64" />
   <img src="https://img.shields.io/badge/Format-QEMU%20QCOW2-6E4C13?logo=qemu&logoColor=white" alt="QEMU QCOW2" />
-  <a href="https://github.com/ighynexa/nixos-image/actions/workflows/build.yml"><img src="https://github.com/ighynexa/nixos-image/actions/workflows/build.yml/badge.svg?branch=main" alt="Build workflow" /></a>
 </p>
 
 <p align="center"><strong>A reproducible NixOS 25.11 QEMU image, built and boot-tested with GitHub Actions.</strong></p>
