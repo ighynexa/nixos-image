@@ -59,7 +59,7 @@ in
   fonts.packages = with pkgs; [ nerd-fonts.jetbrains-mono noto-fonts ];
 
   environment.systemPackages = (with pkgs; [
-    rofi waybar thunar swaynotificationcenter wallust
+    rofi waybar xfce.thunar swaynotificationcenter wallust
     swww kitty tmux neovim git
     fastfetch cava pavucontrol mpv spotify librewolf
     openssh sshfs tigervnc wayvnc
