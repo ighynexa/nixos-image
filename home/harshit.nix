@@ -163,6 +163,7 @@
 
   programs.librewolf = {
     enable = true;
+    package = pkgs.librewolf-bin;
     profiles.harshit = {
       id = 0;
       settings = {

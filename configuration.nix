@@ -20,8 +20,8 @@ in
 
   nixpkgs.config.allowUnfree = true; # needed for Spotify
   nixpkgs.config.permittedInsecurePackages = [
-    "librewolf-152.0.2-1"
-    "librewolf-unwrapped-152.0.2-1"
+    "librewolf-bin-152.0-1"
+    "librewolf-bin-unwrapped-152.0-1"
   ];
   networking.networkmanager.enable = true;
 
@@ -60,7 +60,7 @@ in
   environment.systemPackages = (with pkgs; [
     rofi waybar xfce.thunar swaynotificationcenter wallust
     swww kitty tmux neovim git
-    fastfetch cava pavucontrol mpv spotify librewolf
+    fastfetch cava pavucontrol mpv spotify librewolf-bin
     openssh sshfs tigervnc wayvnc
   ]) ++ [ areofyl-fetch ];
 }
