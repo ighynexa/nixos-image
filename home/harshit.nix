@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, librewolf, ... }:
 {
   home.username = "harshit";
   home.homeDirectory = "/home/harshit";
@@ -163,7 +163,7 @@
 
   programs.librewolf = {
     enable = true;
-    package = pkgs.librewolf-bin;
+    package = librewolf;
     profiles.harshit = {
       id = 0;
       settings = {
