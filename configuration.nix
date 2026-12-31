@@ -28,13 +28,8 @@ in
     initialPassword = "changeme";
   };
 
-  # Desktop: boot into the graphical target so SDDM starts automatically
-  systemd.defaultUnit = pkgs.lib.mkForce "graphical.target";
+  # Desktop (no login manager: log in on the console, then run Hyprland)
   programs.hyprland.enable = true;
-  services.displayManager.sddm = {
-    enable = true;
-    wayland.enable = true;
-  };
 
   # Sound
   security.rtkit.enable = true;
