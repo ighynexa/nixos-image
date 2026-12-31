@@ -1,6 +1,5 @@
 { pkgs, modulesPath, areofyl-fetch-src, ... }:
 let
-  librewolf = import ./librewolf.nix { inherit pkgs; };
   areofyl-fetch = pkgs.stdenv.mkDerivation {
     pname = "areofyl-fetch";
     version = "main";
@@ -20,10 +19,6 @@ in
   documentation.enable = false;
 
   nixpkgs.config.allowUnfree = true; # needed for Spotify
-  nixpkgs.config.permittedInsecurePackages = [
-    "librewolf-bin-${librewolf.version}"
-    "librewolf-bin-unwrapped-${librewolf.version}"
-  ];
   networking.networkmanager.enable = true;
 
   users.users.harshit = {
@@ -61,7 +56,7 @@ in
   environment.systemPackages = (with pkgs; [
     rofi waybar xfce.thunar swaynotificationcenter wallust
     swww kitty tmux neovim git
-    fastfetch cava pavucontrol mpv spotify
+    fastfetch cava pavucontrol mpv spotify firefox
     openssh sshfs tigervnc wayvnc
-  ]) ++ [ areofyl-fetch librewolf ];
+  ]) ++ [ areofyl-fetch ];
 }

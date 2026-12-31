@@ -74,7 +74,7 @@ Log in on the tty as `harshit`, then run `Hyprland`. The default Hyprland bindin
 | `Super+Space` | Open the Rofi app launcher |
 | `Super+E` | Open Thunar |
 | `Super+N` | Open Neovim with LazyVim |
-| `Super+B` | Open LibreWolf |
+| `Super+B` | Open Firefox |
 | `Super+X` | Open PulseAudio Volume Control |
 | `Super+Q` | Close the focused window |
 | `Super+V` | Toggle floating |
@@ -84,8 +84,6 @@ Log in on the tty as `harshit`, then run `Hyprland`. The default Hyprland bindin
 | `Super+Shift+M` | Exit Hyprland |
 
 OpenSSH is enabled with password authentication disabled; add an authorized key before connecting. VNC clients/servers are installed, and WayVNC is configured to bind to loopback, but no VNC server is automatically started. Spotify creates its own preferences on first launch.
-
-Nixpkgs currently marks its LibreWolf binary wrapper and unwrapped package insecure because they lack an active package maintainer. The configuration uses the official `162.0.1-1` binary with a fixed hash and permits only those exact package versions; review both when updating the binary.
 
 > **Important:** The current configuration contains a default initial password (`changeme`). It is for development/testing only. Change it before using or sharing an image, and never reuse it for a real system.
 

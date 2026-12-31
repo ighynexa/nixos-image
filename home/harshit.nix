@@ -1,4 +1,4 @@
-{ pkgs, librewolf, ... }:
+{ pkgs, ... }:
 {
   home.username = "harshit";
   home.homeDirectory = "/home/harshit";
@@ -27,7 +27,7 @@
         "$mod, SPACE, exec, $menu"
         "$mod, E, exec, thunar"
         "$mod, N, exec, kitty -e nvim"
-        "$mod, B, exec, librewolf"
+        "$mod, B, exec, firefox"
         "$mod, X, exec, pavucontrol"
         "$mod, Q, killactive"
         "$mod, V, togglefloating"
@@ -161,9 +161,9 @@
     vim.keymap.set("n", "<leader>w", "<cmd>write<cr>", { desc = "Save file" })
   '';
 
-  programs.librewolf = {
+  programs.firefox = {
     enable = true;
-    package = librewolf;
+    package = pkgs.firefox;
     profiles.harshit = {
       id = 0;
       settings = {

@@ -29,9 +29,6 @@
           {
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
-            home-manager.extraSpecialArgs = {
-              librewolf = import ./librewolf.nix { inherit pkgs; };
-            };
             home-manager.users.harshit = import ./home/harshit.nix;
           }
         ];
