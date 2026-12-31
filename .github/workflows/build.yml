@@ -8,37 +8,58 @@ jobs:
       - uses: cachix/install-nix-action@v31
         with:
           nix_path: nixpkgs=channel:nixos-25.11
-      - run: nix-build '<nixpkgs/nixos>' -A config.system.build.images.qemu -I nixos-config=./configuration.nix
+      - name: Build flake image
+        run: nix build --print-build-logs --out-link result .#nixosConfigurations.qemu.config.system.build.images.qemu
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flake-lock
+          path: flake.lock
       - uses: actions/upload-artifact@v4
         with:
           name: nixos-qcow2
           path: result/*.qcow2
-      - name: Boot test (software emulation, no KVM)
+      - name: Boot and console-login tests (KVM and TCG)
         timeout-minutes: 35
         run: |
           sudo apt-get update
           sudo apt-get install -y qemu-system-x86
-          cp result/*.qcow2 test.qcow2
-          chmod u+w test.qcow2
-          qemu-system-x86_64 -M q35 -cpu max -smp 2 -m 2G \
-            -accel tcg,thread=multi,tb-size=512 \
-            -drive file=test.qcow2,if=virtio -nic none \
-            -display none -serial file:serial.log &
-          pid=$!
-          for i in $(seq 180); do
-            sleep 10
-            if grep -q 'login:' serial.log; then
-              echo "Reached login prompt after about $((i * 10)) seconds"
-              kill $pid
-              exit 0
+          for accel in kvm tcg; do
+            log="boot-${accel}.log"
+            if [ "$accel" = kvm ] && [ ! -e /dev/kvm ]; then
+              echo "SKIPPED: /dev/kvm is unavailable on this runner" | tee "$log"
+              continue
             fi
-            kill -0 $pid || break
+            cp result/*.qcow2 "test-${accel}.qcow2"
+            chmod u+w "test-${accel}.qcow2"
+            if [ "$accel" = kvm ]; then
+              accel_arg=kvm
+            else
+              accel_arg=tcg,thread=multi,tb-size=512
+            fi
+            qemu-system-x86_64 -M q35 -cpu max -smp 2 -m 2G \
+              -accel "$accel_arg" \
+              -drive "file=test-${accel}.qcow2,if=virtio" -nic none \
+              -display none -serial tcp:127.0.0.1:4444,server=on,wait=off \
+              >"qemu-${accel}.log" 2>&1 &
+            pid=$!
+            trap 'kill "$pid" 2>/dev/null || true' EXIT
+            if python3 .github/scripts/serial-login.py --port 4444 --log "$log"; then
+              status=0
+            else
+              status=$?
+            fi
+            kill "$pid" 2>/dev/null || true
+            wait "$pid" 2>/dev/null || true
+            trap - EXIT
+            if [ "$status" -ne 0 ]; then
+              cat "qemu-${accel}.log" "$log" 2>/dev/null || true
+              exit "$status"
+            fi
           done
-          tail -n 80 serial.log
-          kill $pid || true
-          exit 1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: boot-log
-          path: serial.log
+          name: boot-logs
+          path: |
+            boot-*.log
+            qemu-*.log

@@ -33,20 +33,23 @@ This repository builds a bootable **NixOS 25.11 virtual-machine image** for QEMU
 The build is automated through GitHub Actions. The workflow:
 
 1. Checks out the repository and installs Nix.
-2. Builds the QEMU image from `configuration.nix`.
+2. Builds the QEMU image from the flake and `configuration.nix`.
 3. Uploads the generated image as the `nixos-qcow2` artifact.
-4. Starts a QEMU software-emulation boot test and checks for the system login prompt.
-5. Uploads the boot log for troubleshooting.
+4. Tries a KVM boot when `/dev/kvm` is available, then boots with TCG.
+5. Logs in on the serial tty as `harshit` and checks the user identity and desktop test tools.
+6. Uploads per-accelerator serial/QEMU logs.
+
+The CI tests prove that the guest boots and accepts a tty login; they do not launch a graphical Hyprland session or exercise desktop keybindings.
 
 ## Build locally
 
-On a machine with Nix installed and the repository cloned:
+On a machine with Nix flakes enabled and the repository cloned:
 
 ```bash
-nix-build '<nixpkgs/nixos>' -A config.system.build.images.qemu -I nixos-config=./configuration.nix
+nix build --print-build-logs .#nixosConfigurations.qemu.config.system.build.images.qemu
 ```
 
-The exact output path is printed by `nix-build`.
+The image output is available through the `result` symlink.
 
 ## Automated builds
 
@@ -59,13 +62,35 @@ Push a commit to `main`, or manually trigger the workflow from the **Actions** t
 ## Configuration and security
 
 The system configuration lives in [`configuration.nix`](./configuration.nix).
+The `flake.nix` pins Nixpkgs and Home Manager to their NixOS 25.11 release branches; user desktop settings are in [`home/harshit.nix`](./home/harshit.nix).
+
+## Desktop
+
+Log in on the tty as `harshit`, then run `Hyprland`. The default Hyprland bindings are:
+
+| Binding | Action |
+| --- | --- |
+| `Super+Enter` | Open Kitty |
+| `Super+Space` | Open the Rofi app launcher |
+| `Super+E` | Open Thunar |
+| `Super+N` | Open Neovim with LazyVim |
+| `Super+B` | Open Firefox |
+| `Super+X` | Open PulseAudio Volume Control |
+| `Super+Q` | Close the focused window |
+| `Super+V` | Toggle floating |
+| `Super+F` | Toggle fullscreen |
+| `Super+1/2/3` | Switch workspace |
+| `Super+Shift+1/2/3` | Move window to workspace |
+| `Super+Shift+M` | Exit Hyprland |
+
+OpenSSH is enabled with password authentication disabled; add an authorized key before connecting. VNC clients/servers are installed, and WayVNC is configured to bind to loopback, but no VNC server is automatically started. Spotify creates its own preferences on first launch.
 
 > **Important:** The current configuration contains a default initial password (`changeme`). It is for development/testing only. Change it before using or sharing an image, and never reuse it for a real system.
 
 ## Project status
 
-This project is under active development. A successful image build confirms that the image was generated; the separate QEMU boot test checks whether it reaches the login prompt. Desktop, graphics, and broader hardware compatibility are not currently claimed.
+This project is under active development. The CI boot/login checks do not certify graphical, audio, VNC, or application functionality; those require an interactive desktop session.
 
 ---
 
-<p align="center"><sub>Built with Nix · Tested with QEMU · Automated with GitHub Actions</sub></p>
+<p align="center"><sub>Built with Nix flakes · Boot-tested with QEMU · Automated with GitHub Actions</sub></p>

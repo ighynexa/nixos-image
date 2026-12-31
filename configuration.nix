@@ -1,10 +1,9 @@
-{ pkgs, modulesPath, ... }:
+{ pkgs, modulesPath, areofyl-fetch-src, ... }:
 let
-  # areofyl/fetch is not assumed to be in 25.11, so build it from source
   areofyl-fetch = pkgs.stdenv.mkDerivation {
     pname = "areofyl-fetch";
     version = "main";
-    src = builtins.fetchTarball "https://github.com/areofyl/fetch/archive/main.tar.gz";
+    src = areofyl-fetch-src;
     buildPhase = "make";
     installPhase = "make install PREFIX=$out";
   };
@@ -28,10 +27,14 @@ in
     initialPassword = "changeme";
   };
 
-  # Desktop (no login manager: log in on the console, then run Hyprland)
-  programs.hyprland.enable = true;
+  nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
-  # Sound
+  programs.hyprland.enable = true;
+  xdg.portal = {
+    enable = true;
+    extraPortals = [ pkgs.xdg-desktop-portal-hyprland ];
+  };
+
   security.rtkit.enable = true;
   services.pipewire = {
     enable = true;
@@ -39,11 +42,21 @@ in
     pulse.enable = true;
   };
 
+  services.openssh = {
+    enable = true;
+    settings = {
+      PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false;
+      PermitRootLogin = "no";
+    };
+  };
+
   fonts.packages = with pkgs; [ nerd-fonts.jetbrains-mono noto-fonts ];
 
   environment.systemPackages = (with pkgs; [
-    waybar swww swaynotificationcenter wallust
-    kitty tmux neovim git
-    fastfetch cava pavucontrol mpv spotify
+    rofi waybar xfce.thunar swaynotificationcenter wallust
+    swww kitty tmux neovim git
+    fastfetch cava pavucontrol mpv spotify firefox
+    openssh sshfs tigervnc wayvnc
   ]) ++ [ areofyl-fetch ];
 }
