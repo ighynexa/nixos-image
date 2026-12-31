@@ -41,10 +41,11 @@ def main():
         connection.sendall(b"harshit\n")
         read_until(connection, received, re.compile(rb"Password: ?"), "password prompt", deadline)
         connection.sendall(b"changeme\n")
-        read_until(connection, received, re.compile(rb"[$#] ?$"), "user shell prompt", deadline)
+        shell_prompt = re.compile(rb"[$#][^\r\n]*$")
+        read_until(connection, received, shell_prompt, "user shell prompt", deadline)
 
         connection.sendall(b"stty -echo\n")
-        read_until(connection, received, re.compile(rb"[$#] ?$"), "quiet shell prompt", deadline)
+        read_until(connection, received, shell_prompt, "quiet shell prompt", deadline)
         connection.sendall(
             b"echo BOOT_LOGIN_OK; id; "
             b"command -v Hyprland; command -v wtype; echo GUEST_CHECKS_DONE\n"
