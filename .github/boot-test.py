@@ -34,7 +34,7 @@ try:
     expect(b"Password:", 300); send("changeme")
     expect(b"# ", 300)
     send("ls /etc/nixos/{flake.nix,flake.lock,configuration.nix,hardware-configuration.nix} "
-         "&& command -v pw-cli && ! grep -q ':100[0-9]:' /etc/passwd && echo CHECK'S'_OK; systemctl --failed --no-pager")
+         "&& command -v pw-cli home-manager && ! grep -q ':100[0-9]:' /etc/passwd && echo CHECK'S'_OK; systemctl --failed --no-pager")
     expect(b"CHECKS_OK", 600)
     expect(b"# ", 300)
     print("\nPASS: boot, root login, /etc/nixos, pipewire, no normal user")

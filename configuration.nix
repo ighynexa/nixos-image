@@ -8,6 +8,11 @@
   # No normal user: log in as root, then create your own
   users.users.root.initialPassword = "changeme";
 
+  # Home Manager: add home-manager.users.<yourname> after creating your user
+  home-manager.useGlobalPkgs = true;
+  home-manager.useUserPackages = true;
+  environment.systemPackages = [ pkgs.home-manager ];
+
   # Sound (starts for normal users, not for root)
   security.rtkit.enable = true;
   services.pipewire = {
