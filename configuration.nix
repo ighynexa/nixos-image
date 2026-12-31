@@ -1,49 +1,28 @@
-{ pkgs, modulesPath, ... }:
-let
-  # areofyl/fetch is not assumed to be in 25.11, so build it from source
-  areofyl-fetch = pkgs.stdenv.mkDerivation {
-    pname = "areofyl-fetch";
-    version = "main";
-    src = builtins.fetchTarball "https://github.com/areofyl/fetch/archive/main.tar.gz";
-    buildPhase = "make";
-    installPhase = "make install PREFIX=$out";
-  };
-in
+{ pkgs, flakeSource, ... }:
 {
-  imports = [ (modulesPath + "/profiles/qemu-guest.nix") ];
-  system.stateVersion = "25.11";
+  imports = [ ./hardware-configuration.nix ];
 
-  # Boot settings that got this VM working
-  boot.initrd.systemd.enable = false;
-  boot.growPartition = true;
-  boot.kernelParams = [ "nowatchdog" "boot.shell_on_fail" "console=ttyS0,115200" "console=tty0" ];
-  documentation.enable = false;
+  system.stateVersion = "26.11";
+  nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
-  nixpkgs.config.allowUnfree = true; # needed for Spotify
-  networking.networkmanager.enable = true;
+  # No normal user: log in as root, then create your own
+  users.users.root.initialPassword = "changeme";
 
-  users.users.harshit = {
-    isNormalUser = true;
-    extraGroups = [ "wheel" "networkmanager" "audio" "video" ];
-    initialPassword = "changeme";
-  };
-
-  # Desktop (no login manager: log in on the console, then run Hyprland)
-  programs.hyprland.enable = true;
-
-  # Sound
+  # Sound (starts for normal users, not for root)
   security.rtkit.enable = true;
   services.pipewire = {
     enable = true;
     alsa.enable = true;
     pulse.enable = true;
+    jack.enable = true;
   };
 
-  fonts.packages = with pkgs; [ nerd-fonts.jetbrains-mono noto-fonts ];
-
-  environment.systemPackages = (with pkgs; [
-    waybar swww swaynotificationcenter wallust
-    kitty tmux neovim git
-    fastfetch cava pavucontrol mpv spotify
-  ]) ++ [ areofyl-fetch ];
+  # Put an editable copy of this config in /etc/nixos on first boot
+  system.activationScripts.copyNixosConfig = ''
+    if [ ! -e /etc/nixos/flake.nix ]; then
+      mkdir -p /etc/nixos
+      cp ${flakeSource}/{flake.nix,flake.lock,configuration.nix,hardware-configuration.nix} /etc/nixos/
+      chmod u+w /etc/nixos/*
+    fi
+  '';
 }
