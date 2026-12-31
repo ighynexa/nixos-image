@@ -67,7 +67,7 @@
 
   programs.rofi = {
     enable = true;
-    package = pkgs.rofi-wayland;
+    package = pkgs.rofi;
     terminal = "kitty";
     extraConfig = {
       modi = "drun,run,window";

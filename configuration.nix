@@ -20,6 +20,7 @@ in
   documentation.enable = false;
 
   nixpkgs.config.allowUnfree = true; # needed for Spotify
+  nixpkgs.config.permittedInsecurePackages = [ "librewolf-152.0.2-1" ];
   networking.networkmanager.enable = true;
 
   users.users.harshit = {
@@ -55,7 +56,7 @@ in
   fonts.packages = with pkgs; [ nerd-fonts.jetbrains-mono noto-fonts ];
 
   environment.systemPackages = (with pkgs; [
-    rofi-wayland waybar thunar swaynotificationcenter wallust
+    rofi waybar thunar swaynotificationcenter wallust
     swww kitty tmux neovim git
     fastfetch cava pavucontrol mpv spotify librewolf
     openssh sshfs tigervnc wayvnc
