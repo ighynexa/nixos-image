@@ -20,7 +20,10 @@ in
   documentation.enable = false;
 
   nixpkgs.config.allowUnfree = true; # needed for Spotify
-  nixpkgs.config.permittedInsecurePackages = [ "librewolf-152.0.2-1" ];
+  nixpkgs.config.permittedInsecurePackages = [
+    "librewolf-152.0.2-1"
+    "librewolf-unwrapped-152.0.2-1"
+  ];
   networking.networkmanager.enable = true;
 
   users.users.harshit = {

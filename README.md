@@ -85,7 +85,7 @@ Log in on the tty as `harshit`, then run `Hyprland`. The default Hyprland bindin
 
 OpenSSH is enabled with password authentication disabled; add an authorized key before connecting. VNC clients/servers are installed, and WayVNC is configured to bind to loopback, but no VNC server is automatically started. Spotify creates its own preferences on first launch.
 
-Nixpkgs currently marks its LibreWolf package insecure because it lacks an active package maintainer. The configuration permits only the pinned `librewolf-152.0.2-1` version; review that exception when updating the flake lock.
+Nixpkgs currently marks LibreWolf and its unwrapped package insecure because they lack an active package maintainer. The configuration permits only the pinned `152.0.2-1` versions; review those exceptions when updating the flake lock.
 
 > **Important:** The current configuration contains a default initial password (`changeme`). It is for development/testing only. Change it before using or sharing an image, and never reuse it for a real system.
 
