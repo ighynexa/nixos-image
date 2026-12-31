@@ -28,10 +28,14 @@ in
     initialPassword = "changeme";
   };
 
-  # Desktop (no login manager: log in on the console, then run Hyprland)
-  programs.hyprland.enable = true;
+  nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
-  # Sound
+  programs.hyprland.enable = true;
+  xdg.portal = {
+    enable = true;
+    extraPortals = [ pkgs.xdg-desktop-portal-hyprland ];
+  };
+
   security.rtkit.enable = true;
   services.pipewire = {
     enable = true;
@@ -39,11 +43,21 @@ in
     pulse.enable = true;
   };
 
+  services.openssh = {
+    enable = true;
+    settings = {
+      PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false;
+      PermitRootLogin = "no";
+    };
+  };
+
   fonts.packages = with pkgs; [ nerd-fonts.jetbrains-mono noto-fonts ];
 
   environment.systemPackages = (with pkgs; [
-    waybar swww swaynotificationcenter wallust
-    kitty tmux neovim git
-    fastfetch cava pavucontrol mpv spotify
+    rofi-wayland waybar thunar swaynotificationcenter wallust
+    swww kitty tmux neovim git
+    fastfetch cava pavucontrol mpv spotify librewolf
+    openssh sshfs tigervnc wayvnc
   ]) ++ [ areofyl-fetch ];
 }
