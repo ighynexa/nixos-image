@@ -1,16 +1,5 @@
 # Adapted from https://github.com/x34-dzt/dotfiles
 { pkgs, lib, dotfiles, ... }:
-let
-  # Drop Nvidia settings, dunst (swaync does that job), laptop monitor
-  # settings, and syntax that current Hyprland no longer accepts
-  drop = [ "nvidia" "NVIDIA" "GBM_BACKEND" "dunst" "windowrulev2" "workspace_swipe" "gestures {" "SUPER_SHIFT" ];
-  keep = line: !(lib.any (w: lib.hasInfix w line) drop);
-  lines = lib.splitString "\n" (builtins.readFile "${dotfiles}/hyprland/hyprland.conf");
-  noGestures = lib.replaceStrings [ "gestures {\n    workspace_swipe = true \n}" ] [ "" ]
-    (lib.concatStringsSep "\n" lines);
-  hyprConf = lib.replaceStrings [ "auto@144,1.25" ] [ "auto,1" ]
-    (lib.concatStringsSep "\n" (lib.filter keep (lib.splitString "\n" noGestures)));
-in
 {
   imports = [
     "${dotfiles}/home-manager/programs/shell/alacritty.nix"
@@ -40,7 +29,7 @@ in
   ];
 
   xdg.configFile = {
-    "hypr/hyprland.conf".text = hyprConf;
+    "hypr/hyprland.lua".source = ./hyprland.lua;
     "hypr/hyprpaper.conf".text = ''
       splash = false
       wallpaper {

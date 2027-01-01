@@ -26,7 +26,7 @@
   system.activationScripts.copyNixosConfig = ''
     if [ ! -e /etc/nixos/flake.nix ]; then
       mkdir -p /etc/nixos
-      cp ${flakeSource}/{flake.nix,flake.lock,configuration.nix,hardware-configuration.nix,desktop.nix,home.nix} /etc/nixos/
+      cp ${flakeSource}/{flake.nix,flake.lock,configuration.nix,hardware-configuration.nix,desktop.nix,home.nix,hyprland.lua} /etc/nixos/
       chmod u+w /etc/nixos/*
     fi
   '';
