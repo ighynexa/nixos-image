@@ -7,10 +7,15 @@
     inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  outputs = { self, nixpkgs, home-manager }: {
+  inputs.dotfiles = {
+    url = "github:x34-dzt/dotfiles/dce572a3c77fb64f629651fd56caa25a70ce138d";
+    flake = false;
+  };
+
+  outputs = { self, nixpkgs, home-manager, dotfiles }: {
     nixosConfigurations.qemu = nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
-      specialArgs = { flakeSource = self; };
+      specialArgs = { flakeSource = self; inherit dotfiles; };
       modules = [
         home-manager.nixosModules.home-manager
         ./configuration.nix

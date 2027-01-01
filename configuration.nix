@@ -1,11 +1,11 @@
-{ pkgs, flakeSource, ... }:
+{ pkgs, lib, flakeSource, dotfiles, ... }:
 {
-  imports = [ ./hardware-configuration.nix ];
+  imports = [ ./hardware-configuration.nix ./desktop.nix ];
 
   system.stateVersion = "26.11";
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
-  # No normal user: log in as root, then create your own
+  # Temporary public password: change it
   users.users.root.initialPassword = "changeme";
 
   # Home Manager: add home-manager.users.<yourname> after creating your user
@@ -26,7 +26,7 @@
   system.activationScripts.copyNixosConfig = ''
     if [ ! -e /etc/nixos/flake.nix ]; then
       mkdir -p /etc/nixos
-      cp ${flakeSource}/{flake.nix,flake.lock,configuration.nix,hardware-configuration.nix} /etc/nixos/
+      cp ${flakeSource}/{flake.nix,flake.lock,configuration.nix,hardware-configuration.nix,desktop.nix,home.nix} /etc/nixos/
       chmod u+w /etc/nixos/*
     fi
   '';
