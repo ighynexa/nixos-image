@@ -22,7 +22,7 @@
   };
 
   home.packages = with pkgs; [
-    waybar rofi swaynotificationcenter libnotify hyprpaper hyprlock hyprshot
+    waybar rofi swaynotificationcenter libnotify swaybg hyprlock hyprshot
     pavucontrol cava playerctl brightnessctl wl-clipboard thunar
     neovim git gcc gnumake unzip wget ripgrep fd fzf lazygit nodejs
     tmux fastfetch btop htop tree
@@ -30,13 +30,6 @@
 
   xdg.configFile = {
     "hypr/hyprland.lua".source = ./hyprland.lua;
-    "hypr/hyprpaper.conf".text = ''
-      splash = false
-      wallpaper {
-          monitor =
-          path = ~/Downloads/kita.png
-      }
-    '';
     "waybar/config.jsonc".source = "${dotfiles}/waybar/config.jsonc";
     "waybar/style.css".source = "${dotfiles}/waybar/style.css";
   };

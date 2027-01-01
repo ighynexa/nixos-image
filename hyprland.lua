@@ -4,7 +4,7 @@ hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
 hl.on("hyprland.start", function()
     hl.exec_cmd("waybar")
     hl.exec_cmd("swaync")
-    hl.exec_cmd("hyprpaper")
+    hl.exec_cmd("swaybg -m fill -i /home/user/Downloads/kita.png")
     hl.exec_cmd("hyprctl setcursor Bibata-Modern-Ice 24")
 end)
 

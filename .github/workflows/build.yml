@@ -35,3 +35,41 @@ jobs:
           git config user.name ci && git config user.email ci@users.noreply.github.com
           git add . && git commit -qm "Screenshots from run $GITHUB_RUN_ID"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" ci-screens
+      - name: Package a draft release
+        if: github.ref_name == 'nixos-26.11-desktop'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: nixos-26.11-zokor-desktop
+        run: |
+          rm -f test.qcow2
+          N=nixos-26.11-zokor-desktop.qcow2
+          cp result/*.qcow2 "$N" && chmod u+w "$N"
+          qemu-img resize "$N" 64G
+          raw=$(du -m "$N" | cut -f1)
+          mkdir out
+          zstd -12 -T0 -c "$N" | split -b 1900M -d - "out/$N.zst.part"
+          rm "$N"
+          (cd out && sha256sum * > SHA256SUMS)
+          dl=$(du -cm out/*.part* | tail -1 | cut -f1)
+          cat > notes.md <<NOTES
+          ## NixOS 26.11 "Zokor" desktop image for QEMU (x86_64)
+          Graphical image: Hyprland, Waybar, Alacritty, rofi, Thunar, Firefox, Neovim, zsh, PipeWire, Home Manager.
+
+          Configs adapted from [x34-dzt/dotfiles](https://github.com/x34-dzt/dotfiles), which has no licence file.
+
+          **Sizes:** download $dl MiB, unpacked $raw MiB, virtual disk 64 GiB.
+
+          **Login:** \`user\` / \`changeme\`. This password is public, so run \`passwd\` first. Then type \`Hyprland\`.
+
+          **Keys:** SUPER+Return terminal, ALT+Space app launcher, SUPER+E files, SUPER+Q close, SUPER+M exit.
+
+          ### Run
+              cat $N.zst.part* | zstd -d --sparse -o $N
+              qemu-system-x86_64 -M q35 -cpu max -smp 2 -m 3G -accel tcg,thread=multi -drive file=$N,if=virtio -device virtio-vga -nic user,model=virtio-net-pci -display gtk
+
+          ### Tested
+          Booted in GitHub Actions; Hyprland, Waybar and the terminal appeared in screenshots. Blur and animations are on, so expect it to be very slow on a phone.
+          Not tested: audio, phones, other apps. Neovim downloads its plugins on first start.
+          NOTES
+          gh release delete "$TAG" -y >/dev/null 2>&1 || true
+          gh release create "$TAG" out/* --draft --target "$GITHUB_SHA" --title "NixOS Zokor desktop image for emulation" --notes-file notes.md
