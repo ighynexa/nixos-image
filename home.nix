@@ -13,10 +13,24 @@ let
 in
 {
   imports = [
-    "${dotfiles}/home-manager/programs/shell"
+    "${dotfiles}/home-manager/programs/shell/alacritty.nix"
+    "${dotfiles}/home-manager/programs/shell/starship.nix"
     "${dotfiles}/home-manager/programs/modules/cursor.nix"
   ];
   home.stateVersion = "26.11";
+
+  # The author's zsh file uses an option that no longer exists
+  programs.zsh = {
+    enable = true;
+    enableCompletion = true;
+    autosuggestion.enable = true;
+    syntaxHighlighting.enable = true;
+    history.size = 10000;
+    shellAliases = {
+      cls = "clear"; tmux = "tmux -u"; nv = "nvim ."; wpset = "swww img";
+      gp = "git push"; gc = "git commit"; gl = "git pull"; gm = "git merge"; ga = "git add";
+    };
+  };
 
   home.packages = with pkgs; [
     waybar rofi swaynotificationcenter libnotify hyprpaper hyprlock hyprshot
