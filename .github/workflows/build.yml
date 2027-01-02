@@ -15,6 +15,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: cachix/install-nix-action@v31
+        with:
+          # ARM runners have no /dev/kvm; the image builder's VM falls back to emulation
+          extra_nix_config: |
+            system-features = kvm benchmark big-parallel nixos-test uid-range
       - name: Lock inputs
         run: |
           test -e flake.lock || nix flake lock
