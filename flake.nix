@@ -1,5 +1,5 @@
 {
-  description = "Minimal NixOS 26.11 QEMU image";
+  description = "NixOS 26.11 aarch64 QEMU images";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
   inputs.home-manager = {
@@ -13,13 +13,15 @@
   };
 
   outputs = { self, nixpkgs, home-manager, dotfiles }: {
-    nixosConfigurations.qemu = nixpkgs.lib.nixosSystem {
-      system = "x86_64-linux";
-      specialArgs = { flakeSource = self; inherit dotfiles; };
-      modules = [
-        home-manager.nixosModules.home-manager
-        ./configuration.nix
-      ];
+    nixosConfigurations = let
+      mk = extra: nixpkgs.lib.nixosSystem {
+        system = "aarch64-linux";
+        specialArgs = { flakeSource = self; inherit dotfiles; };
+        modules = [ home-manager.nixosModules.home-manager ./configuration.nix ] ++ extra;
+      };
+    in {
+      base = mk [ ];
+      desktop = mk [ ./desktop.nix ];
     };
   };
 }
