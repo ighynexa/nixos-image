@@ -1,0 +1,56 @@
+name: Publish ARM64 releases
+on: workflow_dispatch   # only runs when started by hand
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_ID: "53272890364"
+    steps:
+      - name: Create both releases
+        run: |
+          SHA=$(gh api repos/$GH_REPO/actions/runs/$RUN_ID --jq .head_sha)
+          for flavor in base desktop; do
+            gh run download $RUN_ID -n zokor-aarch64-$flavor -D $flavor
+            N=nixos-26.11-zokor-aarch64-$flavor.qcow2
+            if [ $flavor = base ]; then
+              name=terminal; title="NixOS 26.11 Zokor ARM64: terminal image for QEMU"
+              login='User `root`, password `changeme`. Run `passwd`, then create your own user.'
+              extra="Terminal only, with PipeWire and Home Manager. No normal user is created."
+              tested="Booted without KVM in GitHub Actions and logged in as root."
+            else
+              name=desktop; title="NixOS 26.11 Zokor ARM64: Hyprland desktop image for QEMU"
+              login='User `user`, password `changeme` (root has the same). Change both, then run `start-hyprland`.'
+              extra="Hyprland, Waybar, Alacritty, rofi, Thunar, Firefox, Neovim, zsh, PipeWire. Setup and wallpaper from [x34-dzt/dotfiles](https://github.com/x34-dzt/dotfiles), adapted; an unofficial build. That repo has no licence covering it as a whole, and rights stay with their owners, who can open an issue to ask for removal."
+              tested="Booted without KVM in GitHub Actions; Hyprland, Waybar and a terminal appeared."
+            fi
+            cat > notes.md <<NOTES
+          Prebuilt **aarch64 (ARM64)** UEFI image. $extra
+
+          **This is not native speed:** QEMU still emulates the machine on Android without KVM.
+
+          ### Unpack
+          Put all files from this release in one folder, then:
+
+              sha256sum -c SHA256SUMS
+              cat $N.zst.part* | zstd -d --sparse -o $N
+
+          ### Boot in Termux
+              pkg install x11-repo
+              pkg install termux-x11-nightly qemu-system-aarch64 zstd
+              termux-x11 :0 &
+              export DISPLAY=:0
+              qemu-system-aarch64 -M virt -cpu max -smp 4 -m 3G -accel tcg,thread=multi -bios \$PREFIX/share/qemu/edk2-aarch64-code.fd -drive file=$N,if=virtio -device virtio-gpu-pci -device qemu-xhci -device usb-kbd -device usb-tablet -nic user,model=virtio-net-pci -display gtk -serial mon:stdio
+
+          ### Login
+          $login
+
+          ### Tested
+          $tested Not tested on a phone or with Termux's firmware file.
+          NOTES
+            gh release create nixos-26.11-zokor-aarch64-$name $flavor/* --target $SHA --title "$title" --notes-file notes.md --latest=false
+          done
