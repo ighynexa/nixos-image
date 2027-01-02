@@ -1,0 +1,31 @@
+name: TCG boot test
+on:
+  push:
+    branches: [tcg-test]
+permissions:
+  contents: write
+jobs:
+  boot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y qemu-system-x86 zstd imagemagick
+      - name: Download the published image
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download nixos-26.11-zokor-desktop -R $GITHUB_REPOSITORY
+          sha256sum -c SHA256SUMS
+          cat *.part* | zstd -d --sparse -o desktop.qcow2
+          rm *.part*
+      - name: Boot without KVM
+        run: python3 -u test.py
+      - name: Save screenshot
+        if: always()
+        run: |
+          [ -f boot.ppm ] || exit 0
+          convert boot.ppm boot.png
+          mkdir s && cp boot.png s && cd s && git init -q
+          git add . && git -c user.name=ci -c user.email=ci@localhost commit -qm tcg
+          git push -qf https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY HEAD:refs/heads/ci-screens-tcg
